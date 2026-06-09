@@ -1,104 +1,143 @@
-# Network-Intrusion-Detection-Using-Deep-Learning
-Loosely based on research paper **A Novel Statistical Analysis and Autoencoder Driven Intelligent Intrusion Detection Approach** 
-https://doi.org/10.1016/j.neucom.2019.11.016
+# NeuroQuant IDS
 
-## Blog of this Project
-- ## [Network Intrusion Detection using Deep Learning on Medium.com](https://medium.com/geekculture/network-intrusion-detection-using-deep-learning-bcc91e9b999d?source=friends_link&sk=2b84dd61f3e76d63af0a14daf6f89f43)
+A network intrusion detection system combining classical machine learning classifiers with deep learning models (MLP, LSTM, Autoencoder) trained on the NSL-KDD dataset. Includes a Flask API server and interactive web dashboard for real-time traffic classification.
+
+---
+
+## Features
+
+- **Binary classification** — Normal vs. Attack
+- **Multi-class classification** — Normal, DoS, Probe, R2L, U2R
+- **9 models** — LSVM, QSVM, KNN, LDA, QDA, MLP, LSTM, Autoencoder (binary & multi)
+- **Flask REST API** (`/predict`) with CORS support
+- **Interactive dashboard** (`dashboard.html`) — submit network feature vectors and compare all model predictions side-by-side
+- **ROC curves & confusion matrices** for every model
+
+---
 
 ## Repository Structure
-Network-Intrusion-Detection-Using-Machine-Learning
-  - Datasets
-    - **bin_data.csv** - CSV Dataset file for Binary Classification
-    - **multi_data.csv** - CSV Dataset file for Multi-class Classification
-    - **KDDTrain+.txt** - Original Dataset downloaded
 
-  - Labels
-    - **le1_classes.npy** - Numpy file for ndarray containing Binary Labels
-    - **le2_classes.npy** - Numpy file for ndarray containing Multi-class Labels
+```
+NeuroQuant-IDS/
+├── datasets/
+│   ├── KDDTrain+.txt          # NSL-KDD training set
+│   └── KDDTest+.txt           # NSL-KDD test set
+├── models/                    # Trained sklearn (.pkl) and Keras (.json) models
+├── weights/                   # Keras model weights (.h5)
+├── plots/                     # Accuracy, loss, ROC, and confusion matrix plots
+├── labels/                    # Label encoding reference files
+├── Data_Preprocessing_NSL_KDD.ipynb   # Preprocessing pipeline
+├── Classifiers_NSL_KDD.ipynb          # Classical ML classifiers
+├── Intrusion_Detection_NSL_KDD.ipynb  # Deep learning models (MLP, LSTM, AE)
+├── server.py                  # Flask API server
+├── dashboard.html             # Web dashboard UI
+└── requirements.txt
+```
 
-  - Models
-    - **ae_binary.json** - Trained Auto Encoder Model JSON File for Binary Classification
-    - **ae_multi.json** - Trained Auto Encoder Model JSON File for Multi-class Classification
-    - **knn_binary.pkl** - Trained K-Nearest-Neighbor Model Pickle File for Binary Classification
-    - **knn_multi.pkl** - Trained K-Nearest-Neighbor Model Pickle File for Multi-class Classification
-    - **lda_binary.pkl** - Trained Linear Discriminant Analysis Model Pickle File for Binary Classification
-    - **lda_multi.pkl** - Trained Linear Discriminant Analysis Model Pickle File for Multi-class Classification
-    - **lst_binary.json** - Trained Long Short-Term Memory Model JSON File for Binary Classification
-    - **lsvm_binary.pkl** - Trained Linear Support Vector Machine Model Pickle File for Binary Classification
-    - **lsvm_multi.pkl** - Trained Linear Support Vector Machine Model Pickle File for Multi-class Classification
-    - **mlp_binary.json** - Trained Multi Layer Perceptron Model JSON File for Binary Classification
-    - **mlp_multi.json** - Trained Multi Layer Perceptron Model JSON File for Multi-class Classification
-    - **qda_binary.pkl** - Trained Quadratic Discriminant Analysis Model Pickle File for Binary Classification
-    - **qda_multi.pkl** - Trained Quadratic Discriminant Analysis Model Pickle File for Multi-class Classification
-    - **qsvm_binary.pkl** - Trained Quadratic SUpport Vector Machine Model Pickle File for Binary Classification
-    - **qsvm_multi.pkl** - Trained Quadratic Support Vector Machine Model Pickle File for Multi-class Classification
-    
-  - Weights
-    - **ae_binary.h5** - Model weights of Auto Encoder Model for Binary Classification
-    - **ae_multi.h5** - Model weights of Auto Encoder Model for Multi-class Classification
-    - **lst_binary.h5** - Model weights of Long Short-Term Memory Model for Binary Classification
-    - **mlp_binary.h5** - Model weights of Multi Layer Perceptron Model for Binary Classification
-    - **mlp_multi.h5** - Model weights of Multi Layer Perceptron Model for Multi-class Classification
-
-  - Plots
-    - **Pie_chart_binary.png** - Pie chart of Binary Classification
-    - **Pie_chart_multi.png** - Pie chart of Multi-class Classification
-    - **ae_binary.png** - Auto Encoder Model Summary for Binary Classification
-    - **ae_binary_accuracy.png** - Auto Encoder Accuracy Plot for Binary Classification
-    - **ae_binary_loss.png** - Auto Encoder Loss Plot for Binary Classification
-    - **ae_multi.png** - Auto Encoder Model Summary for Multi-class Classification
-    - **ae_multi_accuracy.png** - Auto Encoder Accuracy Plot for Multi-class Classification
-    - **ae_multi_loss.png** - Auto Encoder Loss Plot for Multi-class Classification
-    - **lstm_binary.png** - Long Short-Term Memory Model Summary for Binary Classification
-    - **lstm_binary_accuracy.png** - Long Short-Term Memory Accuracy Plot for Binary Classification
-    - **lstm_binary_loss.png** - Long Short-Term Memory Loss Plot for Binary Classification
-    - **mlp_binary.png** - Multi Layer Perceptron Model Summary for Binary Classification
-    - **mlp_binary_accuracy.png** - Multi Layer Perceptron Accuracy Plot for Binary Classification
-    - **mlp_binary_loss.png** - Multi Layer Perceptron Loss Plot for Binary Classification
-    - **mlp_multi.png** - Multi Layer Perceptron Model Summary for Multi-class Classification
-    - **mlp_multi_accuracy.png** - Multi Layer Perceptron Accuracy Plot for Multi-class Classification
-    - **mlp_multi_loss.png** - Multi Layer Perceptron Loss Plot for Multi-class Classification
-    
-  - **Classifiers_NSL-KDD.ipynb** - Machine Learning Classifiers IPYNB file 
-
-  - **Data_Preprocessing_NSL-KDD.ipynb** - Data Preprocessing IPYNB File 
-
-  - **Intrusion_Detection.ipynb** - Combined IPYNB File
+---
 
 ## Dataset
-The NSL-KDD dataset from the Canadian Institute for Cybersecurity (updated version of the original KDD Cup 1999 Data (KDD99)
+
+**NSL-KDD** — Canadian Institute for Cybersecurity  
+An improved version of the KDD Cup 1999 dataset with no duplicate records.  
 https://www.unb.ca/cic/datasets/nsl.html
 
-## Prerequisites
- - Keras 
- - Sklearn 
- - Pandas 
- - Numpy
- - Matplotlib
- - Pickle
+Attack categories:
+| Class | Description |
+|-------|-------------|
+| DoS | Denial of Service (neptune, smurf, pod, …) |
+| Probe | Surveillance/scanning (satan, ipsweep, nmap, …) |
+| R2L | Remote-to-Local (guess_passwd, ftp_write, …) |
+| U2R | User-to-Root (buffer_overflow, rootkit, …) |
 
-## Running the Notebook
-The notebook can be run on 
- - Google Colaboratory
- - Jupyter Notebook
- 
-## Instructions
- - To run the code, user must have the required Dataset on their system or programming environment.
- - Upload the notebook and dataset on Jupyter Notebook or Google
-   Colaboratory.
- - Click on the file with .ipynb extension to open the notebook. To run
-   complete code at once press Ctrl + F9
- - To run any specific segment of code, select that code cell and press
-   Shift+Enter or Ctrl+Shift+Enter
+---
 
->**Caution - The code should be executed in the given order for best results without encountering any errors.**
+## Models
 
-## Citation
+| Model | Type | Binary | Multi-class |
+|-------|------|--------|-------------|
+| Linear SVM | sklearn | ✓ | ✓ |
+| RBF SVM | sklearn | ✓ | ✓ |
+| K-Nearest Neighbors | sklearn | ✓ | ✓ |
+| Linear Discriminant Analysis | sklearn | ✓ | ✓ |
+| Quadratic Discriminant Analysis | sklearn | ✓ | ✓ |
+| Multi-Layer Perceptron | Keras | ✓ | ✓ |
+| LSTM | Keras | ✓ | — |
+| Autoencoder | Keras | ✓ | ✓ |
 
- - Cosimo Ieracitano, Ahsan Adeel, Francesco Carlo Morabito, Amir
-   Hussain, A Novel Statistical Analysis and Autoencoder Driven
-   Intelligent Intrusion Detection Approach, Neurocomputing (2019), doi:
-   https://doi.org/10.1016/j.neucom.2019.11.016
-   
- - The NSL-KDD dataset from the Canadian Institute for Cybersecurity (updated version of the original KDD Cup 1999 Data (KDD99)
-  https://www.unb.ca/cic/datasets/nsl.html
+---
+
+## Setup
+
+```bash
+# 1. Clone the repo
+git clone https://github.com/AadityaSharma-12/NeuroQuant-IDS.git
+cd NeuroQuant-IDS
+
+# 2. Create and activate a virtual environment
+python -m venv venv
+venv\Scripts\activate        # Windows
+# source venv/bin/activate   # macOS/Linux
+
+# 3. Install dependencies
+pip install -r requirements.txt
+
+# 4. Generate preprocessed datasets (first run only)
+#    Open and run Data_Preprocessing_NSL_KDD.ipynb in Jupyter
+```
+
+---
+
+## Running the Notebooks
+
+Open in **Jupyter Notebook** or **Google Colab** and execute cells top-to-bottom:
+
+| Notebook | Purpose |
+|----------|---------|
+| `Data_Preprocessing_NSL_KDD.ipynb` | Feature encoding, scaling, CSV export |
+| `Classifiers_NSL_KDD.ipynb` | Train/evaluate sklearn classifiers |
+| `Intrusion_Detection_NSL_KDD.ipynb` | Train/evaluate MLP, LSTM, Autoencoder |
+
+> Run cells in order to avoid dependency errors.
+
+---
+
+## Running the API Server
+
+```bash
+python server.py
+```
+
+Server starts at `http://localhost:5000`.  
+Open `http://localhost:5000` in a browser to launch the dashboard.
+
+### `/predict` — POST
+
+Send a JSON body with a `features` object containing NSL-KDD feature key-value pairs:
+
+```json
+{
+  "features": {
+    "duration": 0,
+    "protocol_type": "tcp",
+    "service": "http",
+    "flag": "SF",
+    "src_bytes": 181,
+    "dst_bytes": 5450,
+    ...
+  }
+}
+```
+
+Response returns predictions from all loaded models for both binary and multi-class tasks.
+
+### `/health` — GET
+
+Returns loaded model count and class labels.
+
+---
+
+## References
+
+- Cosimo Ieracitano, Ahsan Adeel, Francesco Carlo Morabito, Amir Hussain — *A Novel Statistical Analysis and Autoencoder Driven Intelligent Intrusion Detection Approach*, Neurocomputing (2019). https://doi.org/10.1016/j.neucom.2019.11.016
+- NSL-KDD Dataset — Canadian Institute for Cybersecurity. https://www.unb.ca/cic/datasets/nsl.html

@@ -1,0 +1,32 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+
+# Large generated dataset files (regenerate via Data_Preprocessing_NSL_KDD.ipynb)
+datasets/bin_data.csv
+datasets/multi_data.csv
+
+# Server logs
+server_out.txt
+server_err.txt
+
+# License
+LICENSE
+
+# Generated numpy label files
+le1_classes.npy
+le2_classes.npy
+
+# OS artifacts
+.DS_Store
+Thumbs.db
